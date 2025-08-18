@@ -8,8 +8,8 @@ const MongoDBStore = require("connect-mongodb-session")(session);
 const { default: mongoose } = require("mongoose");
 const multer = require("multer");
 
-
-const DB_PATH ="mongodb+srv://atishkamble398:1FBtvmgZikJqoVmU@cluster0airbnb.vbjywzz.mongodb.net/airbnb?";
+const DB_PATH =
+  "mongodb+srv://atishkamble398:1FBtvmgZikJqoVmU@cluster0airbnb.vbjywzz.mongodb.net/airbnb?";
 
 //Local Module
 const storeRouter = require("./routes/storeRouter");
@@ -26,46 +26,47 @@ const store = new MongoDBStore({
 });
 
 const randomString = (length) => {
-  const char = 'asdfghjklqwertyuiopzxcvbnm';
+  const char = "asdfghjklqwertyuiopzxcvbnm";
   let result = "";
-  for(let i = 0; i <length; i++){
-    result = result + char.charAt(Math.floor(Math.random() * char.length))
+  for (let i = 0; i < length; i++) {
+    result = result + char.charAt(Math.floor(Math.random() * char.length));
   }
   return result;
-}
+};
 
 const fileFilter = (req, file, cb) => {
-  if(file.mimetype === "image/png" ||file.mimetype === "image/webp" ||file.mimetype === "image/jpg"){
+  // if(file.mimetype === "image/png" ||file.mimetype === "image/webp" ||file.mimetype === "image/jpg")
+  if (file.mimetype.startsWith("image/")) {
     cb(null, true);
-  }else{
+  } else {
     cb(null, false);
   }
-}
+};
 
 const storage = multer.diskStorage({
-  destination : (req, file, cb) => {
+  destination: (req, file, cb) => {
     cb(null, "uploads/");
   },
-  filename : (req, file, cb) => {
-    cb(null, randomString(10) + '-' + file.originalname)
-  }
-})
+  filename: (req, file, cb) => {
+    cb(null, randomString(10) + "-" + file.originalname);
+  },
+});
 const multerOptions = {
- storage,
- fileFilter
-}
+  storage,
+  fileFilter,
+};
 
 /////////
-app.use(express.urlencoded()); 
-app.use(multer(multerOptions).single('photo'));
+app.use(express.urlencoded());
+app.use(multer(multerOptions).single("photo"));
 app.use(
   "/bootstrap",
   express.static(path.join(__dirname, "node_modules/bootstrap/dist"))
 );
 app.use(express.static(path.join(rootDir, "public")));
-app.use("/uploads", express.static(path.join(rootDir, 'uploads')));
-app.use("/host/uploads", express.static(path.join(rootDir, 'uploads')));
-app.use("/homes/uploads", express.static(path.join(rootDir, 'uploads')));
+app.use("/uploads", express.static(path.join(rootDir, "uploads")));
+app.use("/host/uploads", express.static(path.join(rootDir, "uploads")));
+app.use("/homes/uploads", express.static(path.join(rootDir, "uploads")));
 /////////
 
 app.set("view engine", "ejs");
@@ -98,7 +99,6 @@ app.use("/host", (req, res, next) => {
 });
 
 app.use("/host", hostRouter);
-
 
 app.use(errorsController.pageNotFound);
 
